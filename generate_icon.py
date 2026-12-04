@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Generate Spawner Shards' mod menu icon: the shards, on the wall they came off.
+"""Generate Spawner Shards' mod menu icon: a monster spawner with a corner
+broken out of it, and the shards that came off.
 
-Mossy cobblestone because that is the room a spawner is found in, dimmed almost
-to grey so the cage's own blues carry the picture. Source pixels are read straight out of the
-vanilla Minecraft jar and scaled nearest neighbour, never smoothed.
+The cage is vanilla's spawner texture over an ember glow, the way a lit
+spawner looks with flames inside, so its dark bars read against light rather
+than dark against dark. Its lower right corner is gone, and in the gap lie the
+mod's own shards, cut out of its item texture: the spawner, and the pieces you
+carry it away in.
 
-Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the
-same script generated art approach as the rest of the suite. Deterministic:
-re-running produces identical bytes.
+Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
+the same script generated art approach as the rest of the suite. Deterministic:
+re-running produces identical bytes. Source pixels are read straight out of the
+vanilla Minecraft jar (and the mod's own textures) and scaled nearest
+neighbour, never smoothed.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
@@ -18,7 +23,6 @@ import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/spawner-shards-justfatlard/icon.png")
@@ -28,7 +32,7 @@ _JAR = None
 
 
 def minecraft_version():
-    """The version this mod targets, so the sprite is cut from the same jar the
+    """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
     path = os.path.join(HERE, "gradle.properties")
     if not os.path.exists(path):
@@ -192,102 +196,105 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-
-def cage_palette():
-    """The spawner's own colours, darkest first. The darkest draws the outline and
-    the three brightest are the shard's lit, mid and shadow faces."""
-    counts = Counter(px for row in vanilla("block/spawner.png") for px in row if px[3])
-    tones = sorted((px for px, _ in counts.most_common(5)),
-                   key=lambda p: 0.299*p[0] + 0.587*p[1] + 0.114*p[2])
-    return tones[0], tones[-3], tones[-2], tones[-1]
-
-
-# Three fragments of the same broken thing: one big, two chips. Straight edges and
-# no symmetry, because that is what tells a shard from a pebble.
-SHARDS = [
-    [(4, 2), (8, 4), (7, 13), (2, 9)],
-    [(10, 8), (14, 10), (12, 15), (9, 13)],
-    [(10, 2), (14, 4), (12, 7), (9, 5)],
-]
-
-SUPERSAMPLE = 8
-COVERAGE = 0.43   # how much of a pixel a shard must cover to claim it
-LIT = 0.28        # fraction of the way across a shard that stays lit
-SHADOW = 0.62     # and where it turns to shadow
-OUTLINED = 0.35   # the near corner reads as a lit edge, so it takes no outline
-
-
-def inside(poly, x, y):
-    """Even-odd ray cast."""
-    hit = False
-    j = len(poly) - 1
-    for i in range(len(poly)):
-        (xi, yi), (xj, yj) = poly[i], poly[j]
-        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
-            hit = not hit
-        j = i
-    return hit
-
-
-def rasterize(poly, size=16):
-    """Pixels the polygon covers, supersampled so the straight edges stay straight."""
-    step = 1.0 / SUPERSAMPLE
-    covered = []
-    for y in range(size):
-        for x in range(size):
-            hits = sum(
-                1
-                for sy in range(SUPERSAMPLE)
-                for sx in range(SUPERSAMPLE)
-                if inside(poly, x + (sx + 0.5) * step, y + (sy + 0.5) * step)
-            )
-            if hits >= COVERAGE * SUPERSAMPLE * SUPERSAMPLE:
-                covered.append((x, y))
-    return covered
-
-
-def draw_shards(sprite):
-    outline, dark, mid, light = cage_palette()
-    for poly in SHARDS:
-        covered = rasterize(poly, len(sprite))
-        if not covered:
-            continue
-        filled = set(covered)
-        x0 = min(x for x, _ in covered)
-        y0 = min(y for _, y in covered)
-        span = (max(x for x, _ in covered) - x0) + (max(y for _, y in covered) - y0) or 1
-        for (x, y) in covered:
-            across = ((x - x0) + (y - y0)) / span
-            on_edge = any((x + dx, y + dy) not in filled
-                          for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if on_edge and across > OUTLINED:
-                sprite[y][x] = outline
-            elif across < LIT:
-                sprite[y][x] = light
-            elif across < SHADOW:
-                sprite[y][x] = mid
-            else:
-                sprite[y][x] = dark
-    return sprite
-
-
-
 def scale(pixels, n):
     """Nearest neighbour only: these are pixel textures, never smooth them."""
     return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
 
+def shade(px, factor):
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
 
-def dim(px, factor, desaturate):
-    """Dark and close to grey. The wall is the room, not the subject: leave it any
-    contrast of its own and the shards' outlines disappear into the moss."""
-    grey = 0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]
-    mixed = [c + (grey - c) * desaturate for c in px[:3]]
-    return tuple(min(255, int(c * factor)) for c in mixed) + (px[3],)
+
+
+def mod_texture(name):
+    """Read one of the mod's own textures, under its assets/<id>/textures/."""
+    with open(os.path.join(HERE, "src/main/resources/assets/spawner-shards-justfatlard/textures/" + name), "rb") as f:
+        return decode_png(f.read())
+
+
+def paste(canvas, sprite, left, top):
+    """Lay a sprite on the canvas, its transparent pixels left out."""
+    for y, row in enumerate(sprite):
+        for x, px in enumerate(row):
+            if px[3] > 0 and 0 <= top + y < len(canvas) and 0 <= left + x < len(canvas[0]):
+                canvas[top + y][left + x] = px
+
+
+def crop(pixels, left, top, width, height):
+    return [row[left:left + width] for row in pixels[top:top + height]]
+
+
+def solid(width, height, colour):
+    return [[colour] * width for _ in range(height)]
+
+
+def outline(canvas, colour):
+    """A one pixel rim round everything opaque, so a shape holds its edge when
+    the mod menu draws the icon at 32px."""
+    h, w = len(canvas), len(canvas[0])
+    out = [row[:] for row in canvas]
+    for y in range(h):
+        for x in range(w):
+            if canvas[y][x][3]:
+                continue
+            if any(0 <= y + dy < h and 0 <= x + dx < w and canvas[y + dy][x + dx][3]
+                   for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                out[y][x] = colour
+    return out
+
+
+EMBER = (0x8A, 0x3A, 0x1C, 0xFF)
+EMBER_HOT = (0xD8, 0x7A, 0x2A, 0xFF)
+GROUND = (0x15, 0x17, 0x1D, 0xFF)
+RIM = (0x0A, 0x0A, 0x0E, 0xFF)
+
+# Rows of the corner broken out of the 16 x 16 cage: for each row from 9 down,
+# the first column that is gone. A ragged diagonal, not a square bite.
+BREAK = {8: 15, 9: 13, 10: 12, 11: 10, 12: 9, 13: 8, 14: 8, 15: 7}
 
 
 def build_icon():
-    wall = [[dim(px, 0.32, 0.6) for px in row] for row in vanilla("block/mossy_cobblestone.png")]
-    return scale(draw_shards(wall), 8)
+    cage = vanilla("block/spawner.png")
+    block = solid(16, 16, EMBER)
+    # A hotter core where the flames are.
+    for y in range(5, 12):
+        for x in range(5, 11):
+            if (x + y) % 2 == 0 or 6 <= x <= 9 and 7 <= y <= 10:
+                block[y][x] = EMBER_HOT
+    paste(block, cage, 0, 0)
+    for y, start in BREAK.items():
+        for x in range(start, 16):
+            block[y][x] = CLEAR
+
+    shards = mod_texture("item/spawner_shards.png")
+    # The item's three shards, cut apart: (left, top, width, height) in it.
+    big = crop(shards, 2, 2, 7, 11)
+    upper = crop(shards, 9, 2, 5, 5)
+    lower = crop(shards, 9, 8, 5, 7)
+
+    canvas = solid(24, 24, CLEAR)
+    paste(canvas, block, 1, 1)
+    # Falling away from the broken corner, down and to the right.
+    paste(canvas, upper, 18, 9)
+    paste(canvas, lower, 18, 16)
+    paste(canvas, big, 10, 12)
+    canvas = outline(canvas, RIM)
+
+    ground = solid(24, 24, GROUND)
+    paste(ground, canvas, 0, 0)
+    big = scale(ground, 5)
+    # 24 x 5 = 120: centre it on the 128 icon.
+    icon = solid(128, 128, GROUND)
+    paste(icon, big, 4, 4)
+    return icon
+
+
+def pad(sprite, n):
+    w = len(sprite[0]) + 2 * n
+    rows = [[CLEAR] * w for _ in range(n)]
+    rows += [[CLEAR] * n + row + [CLEAR] * n for row in sprite]
+    rows += [[CLEAR] * w for _ in range(n)]
+    return rows
 
 
 if __name__ == "__main__":
