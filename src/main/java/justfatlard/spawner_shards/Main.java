@@ -13,9 +13,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main implements ModInitializer {
 	public static final String MOD_ID = "spawner-shards-justfatlard";
+	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public static final Identifier SPAWNER_SHARDS_ID = Identifier.fromNamespaceAndPath(MOD_ID, "spawner_shards");
 
@@ -50,6 +53,6 @@ public class Main implements ModInitializer {
 		SpawnerShardLoot.register();
 		MobHeadSpawner.register();
 
-		System.out.println("[" + MOD_ID + "] Loaded (server-side with Pandorical)");
+		LOGGER.info("Loaded (server-side with Pandorical)");
 	}
 }
