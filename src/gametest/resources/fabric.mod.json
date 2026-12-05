@@ -9,7 +9,8 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"justfatlard.spawner_shards.gametest.SmokeTest",
-			"justfatlard.spawner_shards.gametest.Showcase"
+			"justfatlard.spawner_shards.gametest.Showcase",
+			"justfatlard.spawner_shards.gametest.HeadsOnSpawners"
 		]
 	},
 	"depends": {

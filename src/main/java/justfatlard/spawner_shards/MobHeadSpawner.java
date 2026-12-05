@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
@@ -27,10 +28,15 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * A mob head sets a spawner, the way a spawn egg does.
  *
- * <p>This walks the same path as {@code SpawnEggItem}: same {@link Spawner} target, so it works
- * on anything vanilla's egg works on; same feature gate, so a head cannot set a spawner on a
- * world where an egg cannot; same block update, game event and stack cost afterwards. The only
- * difference is what is in your hand.
+ * <p>This walks the same path as {@code SpawnEggItem}: same feature gate, so a head cannot set a
+ * spawner on a world where an egg cannot; same block update, game event and stack cost
+ * afterwards. The only difference is what is in your hand.
+ *
+ * <p>Two places it is narrower than an egg. It sets a spawner and nothing else: vanilla's egg takes
+ * anything that is a {@link Spawner}, a trial spawner too, and a dragon head on a trial spawner
+ * would be a dragon farm, since only a spawner is spent by its dragon. And it asks whether the
+ * player may build, as vanilla asks before using any item on a block: this runs ahead of that
+ * check, so without its own an adventure-mode player could rewrite a map's spawners.
  *
  * <p>The player head is the one skull left out, because it names a person rather than a mob and
  * there is no entity behind it to spawn.
@@ -78,9 +84,11 @@ public final class MobHeadSpawner {
 		EntityType<?> type = HEADS.get(stack.getItem());
 		if (type == null) return InteractionResult.PASS;
 
+		if (!player.mayBuild()) return InteractionResult.PASS;
+
 		BlockPos pos = hitResult.getBlockPos();
 		BlockEntity blockEntity = world.getBlockEntity(pos);
-		if (!(blockEntity instanceof Spawner spawner)) return InteractionResult.PASS;
+		if (!(blockEntity instanceof SpawnerBlockEntity spawner)) return InteractionResult.PASS;
 
 		if (!serverWorld.isSpawnerBlockEnabled()) {
 			player.sendSystemMessage(Component.literal("Spawner blocks are disabled in this world."));
