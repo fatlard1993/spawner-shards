@@ -3,6 +3,10 @@
     "A spawner becomes a thing you can take with you, in pieces. Break one for shards, and nine shards build it back."
   ],
   "versions": {
+    "1.0.6": [
+      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
+      "A mod menu icon: a spawner glowing inside its cage, a corner broken out and the mod's shards falling away."
+    ],
     "1.0.5": [
       "A demo to play in PvP Dimensions' onboarding."
     ],
