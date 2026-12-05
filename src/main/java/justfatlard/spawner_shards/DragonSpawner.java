@@ -22,10 +22,15 @@ public final class DragonSpawner {
 
 	private DragonSpawner() {}
 
-	/** Called for every spawner spawn; does nothing unless what came out was a dragon. */
-	public static void consumeIfDragon(ServerLevel world, BlockPos pos, Entity spawned) {
-		if (spawned.getType() != EntityTypes.ENDER_DRAGON) return;
-		if (!world.getBlockState(pos).is(Blocks.SPAWNER)) return;
+	/**
+	 * Called for every spawner spawn; does nothing unless what came out was a dragon.
+	 *
+	 * @return whether the spawner was spent, so its caller can stop it spawning again: a spawner
+	 *     makes up to its spawn count in one go, and taking the block away does not end that loop
+	 */
+	public static boolean consumeIfDragon(ServerLevel world, BlockPos pos, Entity spawned) {
+		if (spawned.getType() != EntityTypes.ENDER_DRAGON) return false;
+		if (!world.getBlockState(pos).is(Blocks.SPAWNER)) return false;
 
 		// Before the blast, while there is still somebody standing near enough to be told.
 		Awards.dragonSpent(world, pos);
@@ -39,5 +44,6 @@ public final class DragonSpawner {
 		// consumed either way; only the collateral is the game rule's to decide.
 		world.explode(spawned, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
 			BLAST_POWER, Level.ExplosionInteraction.MOB);
+		return true;
 	}
 }
