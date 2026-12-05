@@ -10,7 +10,7 @@ A Fabric mod that makes a spawner a thing you can take with you, in pieces.
 - **Silk Touch and Fortune buy different things**: they can never share a pickaxe, so they are a real choice. Silk Touch raises the floor and never leaves you with one shard; Fortune leaves the floor alone and raises the ceiling.
 - **Crafted spawners start blank**: a spawner built from shards spawns nothing until you tell it what to spawn.
 - **A mob head sets it**: right-click a spawner holding a skeleton skull, wither skeleton skull, zombie head, creeper head, piglin head or dragon head and the spawner takes that mob. This runs the same path a spawn egg does, so it works wherever an egg does and costs the head the same way. Sneak to place the head as a block instead.
-- **A dragon spawner fires once**: the spawner is spent and blows apart the moment it produces its dragon. A dragon head buys one dragon where and when you want it, not a dragon farm.
+- **A dragon spawner fires once**: the spawner is spent and blows apart the moment it produces its dragon. A dragon head buys one dragon where and when you want it, not a dragon farm, and whoever stands nearest the cage as it goes earns the challenge One Dragon, Your Choosing.
 - **The player head is left out**: it names a person, not a mob, and there is nothing behind it to spawn.
 
 ## Crafting
@@ -19,9 +19,7 @@ Nine Spawner Shards, filling a crafting table, make one Spawner.
 
 ## Pandorical
 
-Spawner Shards registers its item model through Pandorical's content sync, and tells Pandorical clients that a right-click on a spawner may be the server's to answer. **Pandorical is required on the server.**
-
-**The Pandorical mod must be installed client-side** to see the shards rendered with their texture. Without it the mod still works, but a connecting client sees an untextured item.
+Spawner Shards goes on the server only, and **Pandorical is required there and on every player's client**: the shards are a new item, and a client without Pandorical has no entry for them.
 
 ## Development
 
