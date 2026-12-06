@@ -3,6 +3,11 @@
     "A spawner becomes a thing you can take with you, in pieces. Break one for shards, and nine shards build it back."
   ],
   "versions": {
+    "1.0.7": [
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
+      "A mob head sets only a spawner, never a trial spawner, and only for a player who could build there.",
+      "A dragon spawner gives one dragon, where it could release up to four in the tick it blew apart."
+    ],
     "1.0.6": [
       "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
       "A mod menu icon: a spawner glowing inside its cage, a corner broken out and the mod's shards falling away."
