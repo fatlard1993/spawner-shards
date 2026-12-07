@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Spawnkeeper", "disguise": "minecraft:husk" },
     "name": "Spawner Shards",
     "icon": "spawner-shards-justfatlard:spawner_shards",
     "about": [
