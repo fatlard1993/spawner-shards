@@ -3,16 +3,15 @@ package justfatlard.spawner_shards;
 import justfatlard.pandorical.api.ItemRegistration;
 import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,16 +38,9 @@ public class Main implements ModInitializer {
 
 		Registry.register(BuiltInRegistries.ITEM, SPAWNER_SHARDS_ID, SPAWNER_SHARDS);
 
-		ResourceKey<CreativeModeTab> tabKey = ResourceKey.create(
-			Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(MOD_ID, "spawner_shards"));
-		CreativeModeTab spawnerShardsGroup = FabricCreativeModeTab.builder()
-			.title(Component.literal("Spawner Shards"))
-			.icon(() -> new ItemStack(SPAWNER_SHARDS))
-			.displayItems((context, entries) -> {
-				entries.accept(new ItemStack(SPAWNER_SHARDS));
-			})
-			.build();
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, spawnerShardsGroup);
+		// Among the ingredients after the trial keys, the other thing a spawner gives up.
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output ->
+			output.insertAfter(Items.OMINOUS_TRIAL_KEY, SPAWNER_SHARDS));
 
 		SpawnerShardLoot.register();
 		MobHeadSpawner.register();
