@@ -3,6 +3,10 @@
     "A spawner becomes a thing you can take with you, in pieces. Break one for shards, nine shards build it back, and a mob head in hand sets what it spawns."
   ],
   "versions": {
+    "1.0.9": [
+      "The overview says a mob head sets what a spawner spawns.",
+      "Spawner shards are in the Ingredients tab after the ominous trial key, in place of a tab of their own."
+    ],
     "1.0.8": [
       "The demo's guide is Spawnkeeper as a husk, where npcd is installed."
     ],
