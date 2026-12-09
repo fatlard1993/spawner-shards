@@ -3,6 +3,9 @@
     "A spawner becomes a thing you can take with you, in pieces. Break one for shards, nine shards build it back, and a mob head in hand sets what it spawns."
   ],
   "versions": {
+    "1.0.10": [
+      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+    ],
     "1.0.9": [
       "The overview says a mob head sets what a spawner spawns.",
       "Spawner shards are in the Ingredients tab after the ominous trial key, in place of a tab of their own."
