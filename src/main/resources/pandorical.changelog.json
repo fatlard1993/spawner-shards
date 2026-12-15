@@ -5,7 +5,7 @@
   "group": "Storage and crafting",
   "versions": {
     "1.0.10": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+      "Runs on Minecraft 26.4."
     ],
     "1.0.9": [
       "The overview says a mob head sets what a spawner spawns.",
@@ -15,19 +15,14 @@
       "The demo's guide is Spawnkeeper as a husk, where npcd is installed."
     ],
     "1.0.7": [
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "A mob head sets only a spawner, never a trial spawner, and only for a player who could build there.",
       "A dragon spawner gives one dragon, where it could release up to four in the tick it blew apart."
     ],
     "1.0.6": [
-      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
       "A mod menu icon: a spawner glowing inside its cage, a corner broken out and the mod's shards falling away."
     ],
     "1.0.5": [
       "A demo to play in PvP Dimensions' onboarding."
-    ],
-    "1.0.4": [
-      "Drop changelog notes for changes nothing in the game shows."
     ],
     "1.0.1": [
       "An advancement for spending a rebuilt spawner on a dragon, given to whoever stands nearest."
