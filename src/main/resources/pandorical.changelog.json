@@ -4,9 +4,6 @@
   ],
   "group": "Storage and crafting",
   "versions": {
-    "1.0.10": [
-      "Runs on Minecraft 26.4."
-    ],
     "1.0.9": [
       "Spawner shards are in the Ingredients tab after the ominous trial key, in place of a tab of their own."
     ],
