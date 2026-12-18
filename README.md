@@ -1,5 +1,7 @@
 # Spawner Shards
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/spawner-shards"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 A spawner is a thing you can take with you, in pieces.
 
 ![Nine spawner shards filling a crafting table, and the spawner they make](screenshots/shards-to-spawner.png)
