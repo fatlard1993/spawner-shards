@@ -14,6 +14,7 @@ A spawner is a thing you can take with you, in pieces.
 - **A mob head sets it**: right-click a spawner holding a skeleton skull, wither skeleton skull, zombie head, creeper head, piglin head or dragon head and the spawner takes that mob. The head is spent the way a spawn egg would be, but only on a spawner, never a trial spawner, and only for a player who could build there, so adventure mode cannot. Sneak to place the head as a block instead.
 - **A dragon spawner fires once**: the spawner is spent and blows apart the moment it produces its dragon. A dragon head buys one dragon where and when you want it, not a dragon farm, and whoever stands nearest the cage as it goes earns the challenge One Dragon, Your Choosing.
 - **The player head is left out**: it names a person, not a mob, and there is nothing behind it to spawn.
+- **In [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions)'s Guess who**, spawner shards can be drawn as one of the suspects.
 
 ## For server owners
 
